@@ -1,0 +1,1378 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>📚 复习卡片</title>
+<style>
+/* ═══════════════════ 全局 ═══════════════════ */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --green: #58CC02;
+  --green-dark: #46A302;
+  --red: #FF4B4B;
+  --red-light: #FFE5E5;
+  --green-light: #E5F6D3;
+  --blue: #1CB0F6;
+  --blue-light: #DDF4FF;
+  --orange: #FF9600;
+  --purple: #CE82FF;
+  --bg: #F7F7F7;
+  --card: #FFFFFF;
+  --text: #3C3C3C;
+  --text-light: #777777;
+  --border: #E5E5E5;
+  --shadow: 0 2px 12px rgba(0,0,0,0.08);
+  --radius: 16px;
+  --sidebar-w: 200px;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  display: flex;
+}
+
+/* ═══════════════════ 侧边栏 ═══════════════════ */
+.sidebar {
+  width: var(--sidebar-w);
+  min-height: 100vh;
+  background: var(--card);
+  border-right: 2px solid var(--border);
+  padding: 20px 14px;
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0; left: 0; bottom: 0;
+  z-index: 100;
+}
+.sidebar-logo {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--green);
+  margin-bottom: 24px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+.sidebar-logo .owl { font-size: 26px; }
+
+.sidebar-nav { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+.sidebar-nav button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 11px 14px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--text);
+  transition: all 0.12s;
+  text-align: left;
+}
+.sidebar-nav button:hover { background: var(--bg); }
+.sidebar-nav button.active { background: var(--green-light); color: var(--green-dark); }
+
+/* 侧边栏统计 */
+.sidebar-stats {
+  border-top: 2px solid var(--border);
+  padding-top: 12px;
+  margin-top: 8px;
+}
+.sidebar-stat {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 8px;
+  font-size: 13px;
+  color: var(--text-light);
+}
+.sidebar-stat .val { font-weight: 700; color: var(--text); }
+
+/* ═══════════════════ 主内容区 ═══════════════════ */
+.main-area {
+  margin-left: var(--sidebar-w);
+  flex: 1;
+  padding: 24px;
+  display: flex;
+  justify-content: center;
+}
+.main-inner {
+  width: 100%;
+  max-width: 640px;
+}
+
+/* ═══════════════════ 卡片 ═══════════════════ */
+.card {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 24px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow);
+  border: 2px solid var(--border);
+}
+.card-title { font-size: 18px; font-weight: 700; margin-bottom: 12px; }
+
+/* ═══════════════════ 按钮 ═══════════════════ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 12px 24px;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 700;
+  border: none;
+  cursor: pointer;
+  transition: all 0.12s;
+}
+.btn:active { transform: scale(0.97); }
+.btn-primary { background: var(--green); color: white; }
+.btn-primary:hover { background: var(--green-dark); }
+.btn-danger { background: var(--red); color: white; }
+.btn-danger:hover { background: #E04343; }
+.btn-outline { background: white; color: var(--text); border: 2px solid var(--border); }
+.btn-outline:hover { background: var(--green-light); border-color: var(--green); }
+.btn-lg { padding: 16px 28px; font-size: 17px; border-radius: 14px; width: 100%; }
+.btn-sm { padding: 6px 12px; font-size: 13px; border-radius: 8px; }
+
+/* ═══════════════════ 表单 ═══════════════════ */
+.form-group { margin-bottom: 12px; }
+.form-group label {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-light);
+  margin-bottom: 3px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.form-group input,
+.form-group textarea,
+.form-group select {
+  width: 100%;
+  padding: 11px 13px;
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  font-size: 14px;
+  font-family: inherit;
+  background: var(--bg);
+  color: var(--text);
+}
+.form-group input:focus,
+.form-group textarea:focus,
+.form-group select:focus {
+  outline: none;
+  border-color: var(--green);
+  background: white;
+}
+.form-group textarea { resize: vertical; min-height: 70px; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+/* ═══════════════════ 章节选择首页 ═══════════════════ */
+.home-hero { text-align: center; padding: 30px 0; }
+.home-hero .owl-big { font-size: 72px; animation: popIn 0.5s ease; }
+.home-hero h2 { font-size: 22px; font-weight: 800; margin: 8px 0 4px; }
+.home-hero .sub { color: var(--text-light); font-size: 14px; margin-bottom: 24px; }
+
+.chapter-grid { display: flex; flex-direction: column; gap: 10px; }
+.chapter-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border: 2.5px solid var(--border);
+  border-radius: 14px;
+  background: white;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s;
+  color: var(--text);
+  text-align: left;
+}
+.chapter-btn:hover { border-color: var(--green); background: var(--green-light); }
+.chapter-btn:active { transform: scale(0.98); }
+.chapter-btn.all { border-color: var(--green); background: var(--green-light); font-size: 17px; }
+.chapter-btn .badge {
+  background: var(--bg);
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-light);
+}
+
+/* ═══════════════════ 题目列表 ═══════════════════ */
+.question-item {
+  background: var(--card);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin-bottom: 8px;
+  border: 2px solid var(--border);
+  transition: all 0.12s;
+}
+.question-item:hover { border-color: var(--green); }
+.question-item .q-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+.question-item .q-text { font-weight: 600; font-size: 14px; flex: 1; line-height: 1.5; }
+.question-item .q-meta { display: flex; gap: 8px; margin-top: 6px; font-size: 11px; color: var(--text-light); }
+.accuracy-bar { height: 5px; border-radius: 3px; background: var(--border); margin-top: 6px; overflow: hidden; }
+.accuracy-bar .fill { height: 100%; border-radius: 3px; background: var(--green); transition: width 0.3s; }
+
+/* ═══════════════════ 刷题 ═══════════════════ */
+.quiz-container { text-align: center; }
+.progress-wrap { margin-bottom: 20px; }
+.progress-info {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-light);
+  margin-bottom: 5px;
+}
+.progress-bar { height: 10px; border-radius: 5px; background: var(--border); overflow: hidden; }
+.progress-bar .fill { height: 100%; border-radius: 5px; background: var(--green); transition: width 0.4s ease; }
+
+.streak-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--orange);
+  color: white;
+  padding: 5px 12px;
+  border-radius: 16px;
+  font-weight: 800;
+  font-size: 13px;
+  margin-bottom: 16px;
+  opacity: 0;
+  transform: scale(0.8);
+  transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+.streak-badge.show { opacity: 1; transform: scale(1); }
+.streak-badge.big { animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+
+.quiz-question-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-light);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 6px;
+}
+.quiz-question-text { font-size: 19px; font-weight: 700; line-height: 1.6; margin-bottom: 24px; }
+
+.options-grid { display: flex; flex-direction: column; gap: 10px; max-width: 500px; margin: 0 auto; }
+.option-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 15px 18px;
+  border: 2.5px solid var(--border);
+  border-radius: 12px;
+  background: white;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.12s;
+  text-align: left;
+  color: var(--text);
+}
+.option-btn:hover { border-color: var(--blue); background: var(--blue-light); }
+.option-btn:active { transform: scale(0.98); }
+.option-btn .opt-letter {
+  width: 30px; height: 30px;
+  border-radius: 8px;
+  background: var(--bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 14px;
+  flex-shrink: 0;
+  border: 2px solid var(--border);
+}
+.option-btn .opt-text { flex: 1; }
+
+.option-btn.correct {
+  border-color: var(--green) !important;
+  background: var(--green-light) !important;
+  animation: bounceCorrect 0.5s ease;
+}
+.option-btn.correct .opt-letter {
+  background: var(--green) !important;
+  color: white !important;
+  border-color: var(--green) !important;
+}
+.option-btn.wrong {
+  border-color: var(--red) !important;
+  background: var(--red-light) !important;
+  animation: shake 0.5s ease;
+}
+.option-btn.wrong .opt-letter {
+  background: var(--red) !important;
+  color: white !important;
+  border-color: var(--red) !important;
+}
+.option-btn.dimmed { opacity: 0.45; }
+.option-btn.disabled { pointer-events: none; }
+
+.feedback-area {
+  margin-top: 16px;
+  padding: 14px 18px;
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: 14px;
+  text-align: center;
+  display: none;
+}
+.feedback-area.show { display: block; animation: fadeInUp 0.3s ease; }
+.feedback-area.correct-fb { background: var(--green-light); color: var(--green-dark); }
+.feedback-area.wrong-fb { background: var(--red-light); color: var(--red); }
+.feedback-area .explanation {
+  font-weight: 400;
+  font-size: 13px;
+  margin-top: 5px;
+  color: var(--text);
+  text-align: left;
+  line-height: 1.5;
+}
+
+.next-btn-wrap { margin-top: 16px; display: none; }
+.next-btn-wrap.show { display: block; }
+
+/* ═══════════════════ 结果页 ═══════════════════ */
+.result-container { text-align: center; padding: 20px 0; }
+.result-emoji { font-size: 72px; animation: popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+.result-title { font-size: 26px; font-weight: 800; margin: 8px 0; }
+.result-subtitle { font-size: 15px; color: var(--text-light); margin-bottom: 20px; }
+.result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+.result-stat {
+  background: var(--bg);
+  border-radius: 12px;
+  padding: 16px;
+  text-align: center;
+}
+.result-stat .num { font-size: 28px; font-weight: 800; }
+.result-stat .num.green { color: var(--green); }
+.result-stat .num.red { color: var(--red); }
+.result-stat .num.blue { color: var(--blue); }
+.result-stat .lbl { font-size: 11px; color: var(--text-light); margin-top: 2px; }
+
+/* ═══════════════════ 弹窗 ═══════════════════ */
+.modal-overlay {
+  display: none;
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.4);
+  z-index: 300;
+  align-items: center; justify-content: center;
+}
+.modal-overlay.show { display: flex; }
+.modal-box {
+  background: white;
+  border-radius: var(--radius);
+  padding: 24px;
+  max-width: 400px;
+  width: 90%;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+  text-align: center;
+}
+.modal-box h3 { margin-bottom: 10px; font-size: 18px; }
+.modal-box p { color: var(--text-light); margin-bottom: 18px; font-size: 14px; line-height: 1.5; }
+.modal-btns { display: flex; gap: 10px; justify-content: center; }
+
+/* ═══════════════════ Toast ═══════════════════ */
+.toast {
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+  background: #333; color: white;
+  padding: 12px 24px; border-radius: 12px;
+  font-weight: 700; font-size: 14px; z-index: 400;
+  opacity: 0; transition: opacity 0.3s;
+  pointer-events: none;
+}
+.toast.show { opacity: 1; }
+
+/* ═══════════════════ 纸屑 ═══════════════════ */
+.confetti-wrap {
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  pointer-events: none; z-index: 350;
+  overflow: hidden; display: none;
+}
+.confetti-wrap.show { display: block; }
+.confetti-piece {
+  position: absolute; width: 12px; height: 12px; border-radius: 3px;
+  animation: confettiFall 2.5s ease-out forwards;
+}
+@keyframes confettiFall {
+  0% { transform: translateY(-100px) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+}
+
+/* ═══════════════════ 动画 ═══════════════════ */
+@keyframes bounceCorrect {
+  0% { transform: scale(1); }
+  30% { transform: scale(1.04); }
+  60% { transform: scale(0.98); }
+  100% { transform: scale(1); }
+}
+@keyframes shake {
+  0%,100% { transform: translateX(0); }
+  20% { transform: translateX(-8px); }
+  40% { transform: translateX(8px); }
+  60% { transform: translateX(-6px); }
+  80% { transform: translateX(4px); }
+}
+@keyframes popIn {
+  0% { transform: scale(0); opacity: 0; }
+  70% { transform: scale(1.1); }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes fadeInUp {
+  0% { transform: translateY(10px); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+
+.empty-state { text-align: center; padding: 40px 20px; color: var(--text-light); }
+.empty-state .emoji { font-size: 44px; margin-bottom: 10px; }
+.empty-state .msg { font-size: 15px; font-weight: 600; }
+
+/* ═══════════════════ 响应式 ═══════════════════ */
+@media (max-width: 640px) {
+  .sidebar { width: 56px; padding: 14px 6px; }
+  .sidebar-logo { font-size: 0; gap: 0; justify-content: center; }
+  .sidebar-logo .owl { font-size: 24px; }
+  .sidebar-nav button { font-size: 13px; padding: 10px 6px; justify-content: center; }
+  .sidebar-nav button .nav-label { display: none; }
+  .sidebar-stats { display: none; }
+  .main-area { margin-left: 56px; padding: 14px; }
+  .quiz-question-text { font-size: 16px; }
+  .option-btn { padding: 12px 14px; font-size: 14px; }
+  .form-row { grid-template-columns: 1fr; }
+  .result-grid { grid-template-columns: 1fr 1fr; }
+  :root { --sidebar-w: 56px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════ 侧边栏 ═══════════════════ -->
+<div class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <span class="owl">🦉</span> 复习卡片
+  </div>
+  <div class="sidebar-nav">
+    <button id="nav-home" class="active" data-view="home">🏠 <span class="nav-label">开始刷题</span></button>
+    <button id="nav-manage" data-view="manage">📝 <span class="nav-label">题库管理</span></button>
+    <button id="nav-trash" data-view="trash">🗑 <span class="nav-label">回收站</span> <span id="trash-badge" style="display:none;background:var(--red);color:white;border-radius:10px;padding:1px 7px;font-size:11px;margin-left:auto;">0</span></button>
+  </div>
+  <div class="sidebar-stats" id="sidebar-stats">
+    <div class="sidebar-stat"><span>📝 总题数</span> <span class="val" id="ss-total">--</span></div>
+    <div class="sidebar-stat"><span>🎯 正确率</span> <span class="val" id="ss-acc">--</span></div>
+  </div>
+</div>
+
+<!-- ═══════════════════ 主内容区 ═══════════════════ -->
+<div class="main-area">
+  <div class="main-inner" id="main-container"></div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+<!-- 纸屑 -->
+<div class="confetti-wrap" id="confetti"></div>
+<!-- 通用弹窗 -->
+<div class="modal-overlay" id="modal">
+  <div class="modal-box">
+    <h3 id="modal-title"></h3>
+    <p id="modal-msg"></p>
+    <div class="modal-btns">
+      <button class="btn btn-outline" id="modal-cancel">取消</button>
+      <button class="btn btn-danger" id="modal-confirm">确认</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════ 全局状态 ═══════════════════ */
+const API = '/api';
+let currentView = 'home';
+let quizQuestions = [], quizIndex = 0, quizCorrect = 0;
+let quizStreak = 0, quizMaxStreak = 0, quizStartTime = 0;
+let currentQuizSource = null;
+let currentQuizLimit = 20;
+
+/* ═══════════════════ 工具函数 ═══════════════════ */
+function $(id) { return document.getElementById(id); }
+
+function toast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._tid);
+  t._tid = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function showConfetti() {
+  const wrap = $('confetti');
+  wrap.innerHTML = '';
+  wrap.classList.add('show');
+  const colors = ['#58CC02','#1CB0F6','#FF9600','#CE82FF','#FF4B4B','#FFD700'];
+  for (let i = 0; i < 80; i++) {
+    const p = document.createElement('div');
+    p.className = 'confetti-piece';
+    p.style.left = Math.random() * 100 + '%';
+    p.style.top = -(Math.random() * 40 + 10) + 'px';
+    p.style.background = colors[Math.floor(Math.random() * colors.length)];
+    p.style.animationDelay = Math.random() * 1.5 + 's';
+    p.style.animationDuration = (Math.random() * 2 + 2) + 's';
+    wrap.appendChild(p);
+  }
+  setTimeout(() => wrap.classList.remove('show'), 4000);
+}
+
+function escHtml(s) {
+  const d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+/* ═══════════════════ 侧边栏导航 ═══════════════════ */
+function setActiveNav(view) {
+  currentView = view;
+  ['home','manage','trash'].forEach(v => $('nav-'+v).classList.toggle('active', v === view));
+  updateSidebarStats();
+}
+
+function updateSidebarStats() {
+  fetch(`${API}/stats`).then(r => r.json()).then(s => {
+    $('ss-total').textContent = s.total_questions || 0;
+    $('ss-acc').textContent = s.total_answers > 0 ? s.accuracy + '%' : '--';
+    // 回收站角标
+    const badge = $('trash-badge');
+    const tc = s.trash_count || 0;
+    if (tc > 0) {
+      badge.textContent = tc;
+      badge.style.display = 'inline';
+    } else {
+      badge.style.display = 'none';
+    }
+  }).catch(() => {});
+}
+
+// 侧边栏按钮点击
+document.querySelectorAll('.sidebar-nav button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const view = btn.dataset.view;
+    if (view === 'home') renderHomeView();
+    else if (view === 'manage') renderManageView();
+    else if (view === 'trash') renderTrashView();
+  });
+});
+
+/* ═══════════════════ 弹窗（用 addEventListener 避免 innerHTML onclick 问题） ═══════════════════ */
+let modalCallback = null;
+
+function showModal(title, msg, cb) {
+  $('modal-title').textContent = title;
+  $('modal-msg').innerHTML = msg;  // 用 innerHTML 支持 <b> 等标签
+  $('modal').classList.add('show');
+  modalCallback = cb;
+}
+
+function closeModal() {
+  $('modal').classList.remove('show');
+  modalCallback = null;
+}
+
+$('modal-cancel').addEventListener('click', closeModal);
+$('modal-confirm').addEventListener('click', () => {
+  const cb = modalCallback;
+  closeModal();
+  if (cb) cb();
+});
+// 点击遮罩关闭
+$('modal').addEventListener('click', (e) => {
+  if (e.target === $('modal')) closeModal();
+});
+
+/* ═══════════════════ ═══════════════════════════ */
+/*  首页：选择章节 → 开始刷题                            */
+/* ═══════════════════ ═══════════════════════════ */
+async function renderHomeView() {
+  setActiveNav('home');
+  const container = $('main-container');
+
+  let sources = [];
+  let totalQuestions = 0;
+  let wrongCount = 0;
+  try {
+    const [sr, wr] = await Promise.all([
+      fetch(`${API}/stats`),
+      fetch(`${API}/questions/wrong`),
+    ]);
+    const s = await sr.json();
+    const w = await wr.json();
+    sources = s.sources || [];
+    totalQuestions = s.total_questions || 0;
+    wrongCount = w.length || 0;
+  } catch(e) {}
+
+  container.innerHTML = `
+    <div class="home-hero">
+      <div class="owl-big">🦉</div>
+      <h2>准备好复习了吗？</h2>
+      <div class="sub">选择章节和题目数量，开始刷题</div>
+    </div>
+
+    <!-- 题目数量选择 -->
+    <div style="display:flex;gap:8px;margin-bottom:16px;justify-content:center;flex-wrap:wrap;">
+      ${[10, 20, 30, 0].map(n => `
+        <button class="btn btn-sm limit-btn ${n === 20 ? 'btn-primary' : 'btn-outline'}"
+          data-limit="${n}" style="min-width:56px;">
+          ${n === 0 ? '📚 全部' : n + ' 题'}
+        </button>
+      `).join('')}
+    </div>
+
+    <div class="chapter-grid">
+      ${wrongCount > 0 ? `
+      <button class="chapter-btn" id="btn-wrong-quiz" style="border-color:var(--red);background:#FFF5F5;">
+        <span>❌ 错题重刷</span>
+        <span class="badge" style="background:#FFE5E5;color:var(--red);">${wrongCount} 题</span>
+      </button>
+      ` : ''}
+      <button class="chapter-btn all" id="btn-quiz-all">
+        <span>📚 全部题目（不限章节）</span>
+        <span class="badge">${totalQuestions} 题</span>
+      </button>
+      ${sources.map(s => `
+        <button class="chapter-btn chapter-start" data-source="${escHtml(s.source)}">
+          <span>📂 ${escHtml(s.source)}</span>
+          <span class="badge">${s.count} 题</span>
+        </button>
+      `).join('')}
+      ${totalQuestions === 0 ? `
+        <div class="empty-state">
+          <div class="emoji">📭</div>
+          <div class="msg">题库还是空的，先去「题库管理」添加题目吧！</div>
+        </div>
+      ` : ''}
+    </div>
+  `;
+
+  // 当前选中的题目数量（默认 20）
+  let selectedLimit = 20;
+
+  // 数量选择按钮
+  container.querySelectorAll('.limit-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      selectedLimit = parseInt(btn.dataset.limit);
+      container.querySelectorAll('.limit-btn').forEach(b => {
+        b.className = 'btn btn-sm limit-btn btn-outline';
+      });
+      btn.className = 'btn btn-sm limit-btn btn-primary';
+    });
+  });
+
+  // 绑定章节按钮事件
+  const allBtn = $('btn-quiz-all');
+  if (allBtn) allBtn.addEventListener('click', () => startQuiz(null, selectedLimit));
+
+  const wrongBtn = $('btn-wrong-quiz');
+  if (wrongBtn) wrongBtn.addEventListener('click', () => startWrongQuiz(selectedLimit));
+
+  container.querySelectorAll('.chapter-start').forEach(btn => {
+    btn.addEventListener('click', () => startQuiz(btn.dataset.source, selectedLimit));
+  });
+}
+
+/* ═══════════════════ ═══════════════════════════ */
+/*  题库管理视图                                        */
+/* ═══════════════════ ═══════════════════════════ */
+async function renderManageView() {
+  setActiveNav('manage');
+  const container = $('main-container');
+
+  let stats = {}, questions = [];
+  try {
+    const [sr, qr] = await Promise.all([
+      fetch(`${API}/stats`), fetch(`${API}/questions`)
+    ]);
+    stats = await sr.json();
+    questions = await qr.json();
+  } catch(e) {}
+
+  const accDisplay = stats.total_answers > 0 ? stats.accuracy + '%' : '--';
+
+  container.innerHTML = `
+    <!-- 统计条 -->
+    <div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;">
+      <div style="flex:1;min-width:70px;background:var(--card);border-radius:10px;padding:12px;text-align:center;box-shadow:var(--shadow);border:2px solid var(--border);">
+        <div style="font-size:22px;font-weight:800;color:var(--green);">${stats.total_questions||0}</div>
+        <div style="font-size:11px;color:var(--text-light);">📝 总题数</div>
+      </div>
+      <div style="flex:1;min-width:70px;background:var(--card);border-radius:10px;padding:12px;text-align:center;box-shadow:var(--shadow);border:2px solid var(--border);">
+        <div style="font-size:22px;font-weight:800;color:var(--green);">${accDisplay}</div>
+        <div style="font-size:11px;color:var(--text-light);">🎯 正确率</div>
+      </div>
+      <div style="flex:1;min-width:70px;background:var(--card);border-radius:10px;padding:12px;text-align:center;box-shadow:var(--shadow);border:2px solid var(--border);">
+        <div style="font-size:22px;font-weight:800;color:var(--green);">${stats.today_answers||0}</div>
+        <div style="font-size:11px;color:var(--text-light);">📅 今日</div>
+      </div>
+    </div>
+
+    <!-- 快速粘贴 -->
+    <div class="card" style="border:2.5px solid var(--green);">
+      <div class="card-title" style="color:var(--green);">📋 快速粘贴题目</div>
+      <div style="font-size:12px;color:var(--text-light);margin-bottom:10px;line-height:1.5;">
+        把题目粘贴进来，<b>每道题之间用空行隔开</b>，系统自动识别：
+      </div>
+      <div style="background:var(--bg);border-radius:8px;padding:10px 12px;font-size:11px;color:var(--text-light);margin-bottom:10px;line-height:1.6;font-family:monospace;">
+下列哪个动物会"喵喵"叫？<br>A. 狗 &nbsp; B. 猫 &nbsp; C. 牛 &nbsp; D. 鸡<br>答案：B
+      </div>
+      <textarea id="quick-paste-text" rows="7"
+        placeholder="在这里粘贴你的题目…&#10;&#10;格式：&#10;题目内容&#10;A. 选项A&#10;B. 选项B&#10;C. 选项C&#10;D. 选项D&#10;答案：B&#10;&#10;每道题之间记得用空行隔开"></textarea>
+      <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+        <button class="btn btn-primary btn-lg" id="btn-quick-parse" style="flex:1;min-width:140px;">🔍 解析并导入</button>
+        <select id="quick-paste-source-select" style="flex:1;min-width:130px;padding:10px 12px;border:2px solid var(--border);border-radius:10px;font-size:14px;font-family:inherit;background:white;">
+          <option value="">📂 选择章节…</option>
+        </select>
+        <input id="quick-paste-source-new" placeholder="＋ 新增章节名称" style="flex:1;min-width:130px;padding:10px 12px;border:2px dashed var(--green);border-radius:10px;font-size:14px;font-family:inherit;display:none;">
+      </div>
+      <div id="quick-paste-result" style="margin-top:8px;font-size:13px;font-weight:600;"></div>
+    </div>
+
+    <!-- 来源筛选 -->
+    ${stats.sources && stats.sources.length > 0 ? `
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+      <button class="btn btn-sm btn-outline" id="filter-all" style="border-color:var(--green);color:var(--green);">全部</button>
+      ${stats.sources.map(s => `
+        <button class="btn btn-sm btn-outline filter-src-btn" data-src="${escHtml(s.source)}">${escHtml(s.source)} (${s.count})</button>
+      `).join('')}
+    </div>` : ''}
+
+    <!-- 题目列表 -->
+    <div id="questions-list">
+      ${questions.length === 0 ? `
+        <div class="empty-state">
+          <div class="emoji">📭</div>
+          <div class="msg">还没有题目，在上方粘贴题目开始吧！</div>
+        </div>
+      ` : questions.map(q => renderQuestionItem(q)).join('')}
+    </div>
+
+    ${questions.length > 0 ? `
+    <div style="margin-top:16px;padding-top:14px;border-top:2px solid var(--border);">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          ${stats.sources && stats.sources.length > 0 ? stats.sources.map(s => `
+            <button class="btn btn-sm btn-outline clear-src-btn" data-src="${escHtml(s.source)}"
+              style="color:var(--orange);border-color:var(--orange);">🗑 清除「${escHtml(s.source)}」</button>
+          `).join('') : ''}
+        </div>
+        <button class="btn btn-sm" id="btn-clear-all"
+          style="color:var(--red);border:1px solid var(--red-light);background:white;">🗑 全部移入回收站</button>
+      </div>
+    </div>` : ''}
+  `;
+
+  // ── 绑定事件 ──
+
+  const parseBtn = $('btn-quick-parse');
+  if (parseBtn) parseBtn.addEventListener('click', quickParse);
+
+  // 填充章节下拉框
+  const srcSelect = $('quick-paste-source-select');
+  const srcNew = $('quick-paste-source-new');
+  if (srcSelect) {
+    // 清空后重建
+    srcSelect.innerHTML = '<option value="">📂 选择章节…</option>';
+    if (stats.sources && stats.sources.length > 0) {
+      stats.sources.forEach(s => {
+        const opt = document.createElement('option');
+        opt.value = s.source;
+        opt.textContent = `📂 ${s.source}（${s.count}题）`;
+        srcSelect.appendChild(opt);
+      });
+    }
+    const optNew = document.createElement('option');
+    optNew.value = '__new__';
+    optNew.textContent = '＋ 新增章节…';
+    srcSelect.appendChild(optNew);
+
+    // 切换 选择/新增
+    srcSelect.addEventListener('change', () => {
+      if (srcSelect.value === '__new__') {
+        srcNew.style.display = 'block';
+        srcNew.focus();
+      } else {
+        srcNew.style.display = 'none';
+      }
+    });
+  }
+
+  const filterAll = $('filter-all');
+  if (filterAll) filterAll.addEventListener('click', () => renderManageView());
+  container.querySelectorAll('.filter-src-btn').forEach(btn => {
+    btn.addEventListener('click', () => filterBySource(btn.dataset.src));
+  });
+
+  // 分章节清除
+  container.querySelectorAll('.clear-src-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const src = btn.dataset.src;
+      showModal('🗑 清除章节',
+        `将「<b>${escHtml(src)}</b>」的所有题目移入回收站，之后可在回收站恢复。<br><br>确定继续？`,
+        async () => {
+          try {
+            await fetch(`${API}/questions/clear-by-source`, {
+              method: 'DELETE',
+              headers: {'Content-Type': 'application/json'},
+              body: JSON.stringify({ source: src }),
+            });
+            toast(`🗑 「${src}」已移入回收站`);
+            renderManageView();
+          } catch(e) { toast('❌ 操作失败'); }
+        });
+    });
+  });
+
+  // 全部清除
+  const clearBtn = $('btn-clear-all');
+  if (clearBtn) {
+    clearBtn.addEventListener('click', () => {
+      showModal('🗑 全部移入回收站',
+        '将所有题目移入回收站，<b>之后可在回收站恢复</b>。<br><br>确定继续吗？',
+        async () => {
+          try {
+            await fetch(`${API}/questions/clear-all`, { method: 'DELETE' });
+            toast('🗑 全部已移入回收站');
+            renderManageView();
+          } catch(e) { toast('❌ 操作失败'); }
+        });
+    });
+  }
+}
+
+function renderQuestionItem(q) {
+  const total = q.times_correct + q.times_wrong;
+  const acc = total > 0 ? Math.round(q.times_correct / total * 100) : 0;
+  const accColor = acc >= 70 ? 'var(--green)' : acc >= 40 ? 'var(--orange)' : 'var(--red)';
+  return `
+    <div class="question-item" data-qid="${q.id}">
+      <div class="q-header">
+        <div class="q-text">${escHtml(q.question_text)}</div>
+        <button class="btn btn-sm btn-danger del-q-btn" data-qid="${q.id}" style="flex-shrink:0;">🗑</button>
+      </div>
+      <div style="font-size:12px;color:var(--text-light);margin-top:4px;">
+        A. ${escHtml((q.option_a||'').substring(0,40))}${(q.option_a||'').length>40?'…':''}
+        | B. ${escHtml((q.option_b||'').substring(0,40))}${(q.option_b||'').length>40?'…':''}
+        | 答案: <b>${q.correct_answer}</b>
+        ${q.source ? ` | 📂 ${escHtml(q.source)}` : ''}
+      </div>
+      <div class="q-meta">
+        <span>✅ ${q.times_correct||0}次</span>
+        <span>❌ ${q.times_wrong||0}次</span>
+        <span style="color:${accColor}">📊 ${total>0?acc+'%':'新题'}</span>
+      </div>
+      ${total>0?`<div class="accuracy-bar"><div class="fill" style="width:${acc}%;background:${accColor};"></div></div>`:''}
+    </div>`;
+}
+
+// 事件委托：题目列表中的删除按钮
+document.getElementById('main-container').addEventListener('click', (e) => {
+  const delBtn = e.target.closest('.del-q-btn');
+  if (delBtn) {
+    const qid = parseInt(delBtn.dataset.qid);
+    if (qid) deleteQuestion(qid);
+  }
+});
+
+async function filterBySource(source) {
+  try {
+    const r = await fetch(`${API}/questions`);
+    const all = await r.json();
+    const filtered = all.filter(q => q.source === source);
+    const listEl = document.querySelector('#questions-list');
+    if (listEl) {
+      listEl.innerHTML = filtered.length === 0
+        ? `<div class="empty-state"><div class="emoji">📂</div><div class="msg">该来源下暂无题目</div></div>`
+        : filtered.map(q => renderQuestionItem(q)).join('');
+    }
+  } catch(e) {}
+}
+
+async function quickParse() {
+  const text = $('quick-paste-text').value.trim();
+  if (!text) { toast('⚠️ 请先粘贴题目内容'); return; }
+
+  // 获取章节：优先从下拉选择，如果选了「新增」则用输入框的值
+  const selEl = $('quick-paste-source-select');
+  const source = selEl.value === '__new__'
+    ? $('quick-paste-source-new').value.trim()
+    : selEl.value.trim();
+  if (!source) { toast('⚠️ 请选择或输入章节'); return; }
+  const resultEl = $('quick-paste-result');
+  resultEl.innerHTML = '⏳ 正在解析…';
+  resultEl.style.color = 'var(--text-light)';
+
+  try {
+    const r = await fetch(`${API}/questions/parse-text`, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ text, source }),
+    });
+    const result = await r.json();
+    if (r.ok) {
+      const total = result.added;
+      const errors = result.parse_errors || [];
+      if (errors.length > 0) {
+        resultEl.innerHTML = `⚠️ 成功导入 <b>${total}</b> 道题，<b>${errors.length}</b> 条失败`;
+        resultEl.style.color = 'var(--orange)';
+        console.warn('解析错误:', errors);
+      } else {
+        resultEl.innerHTML = `✅ 成功导入 <b>${total}</b> 道题！`;
+        resultEl.style.color = 'var(--green)';
+      }
+      if (total > 0) {
+        $('quick-paste-text').value = '';
+        toast(`✅ 成功导入 ${total} 道题`);
+        renderManageView();
+      }
+    } else {
+      resultEl.innerHTML = `❌ ${escHtml(result.error || '解析失败')}`;
+      resultEl.style.color = 'var(--red)';
+    }
+  } catch(e) {
+    resultEl.innerHTML = '❌ 网络错误，请确认服务已启动';
+    resultEl.style.color = 'var(--red)';
+  }
+}
+
+async function deleteQuestion(id) {
+  showModal('移入回收站', '确定要删除这道题吗？<br><br>删除后可在「🗑 回收站」中恢复。', async () => {
+    try {
+      await fetch(`${API}/questions/${id}`, { method: 'DELETE' });
+      toast('🗑 已移入回收站');
+      renderManageView();
+    } catch(e) { toast('❌ 操作失败'); }
+  });
+}
+
+/* ═══════════════════ ═══════════════════════════ */
+/*  回收站视图                                        */
+/* ═══════════════════ ═══════════════════════════ */
+async function renderTrashView() {
+  setActiveNav('trash');
+  const container = $('main-container');
+
+  let trashQuestions = [];
+  try {
+    const r = await fetch(`${API}/questions/trash`);
+    trashQuestions = await r.json();
+  } catch(e) {}
+
+  // 按来源分组
+  const groups = {};
+  const noSource = [];
+  trashQuestions.forEach(q => {
+    if (q.source) {
+      if (!groups[q.source]) groups[q.source] = [];
+      groups[q.source].push(q);
+    } else {
+      noSource.push(q);
+    }
+  });
+
+  container.innerHTML = `
+    <h2 style="margin-bottom:16px;">🗑 回收站</h2>
+    <p style="color:var(--text-light);font-size:14px;margin-bottom:16px;">
+      被删除的题目会先放在这里。可以按章节批量恢复，也可以逐题操作。
+    </p>
+
+    ${trashQuestions.length > 0 ? `
+    <div style="margin-bottom:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+      <span style="color:var(--text-light);font-size:13px;">共 ${trashQuestions.length} 道题</span>
+      <button class="btn btn-sm btn-danger" id="btn-empty-trash">⚠️ 清空回收站</button>
+    </div>
+    ` : ''}
+
+    <div id="trash-list">
+      ${trashQuestions.length === 0 ? `
+        <div class="empty-state">
+          <div class="emoji">🗑</div>
+          <div class="msg">回收站是空的</div>
+        </div>
+      ` : ''}
+
+      ${Object.entries(groups).map(([src, qs]) => `
+        <div class="card" style="margin-bottom:12px;padding:16px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <div style="font-weight:700;font-size:15px;">📂 ${escHtml(src)} <span style="color:var(--text-light);font-weight:400;font-size:13px;">（${qs.length} 题）</span></div>
+            <button class="btn btn-sm btn-primary restore-src-btn" data-src="${escHtml(src)}">↩ 恢复此章节</button>
+          </div>
+          ${qs.map(q => `
+            <div class="question-item" style="opacity:0.7;margin-bottom:6px;">
+              <div class="q-header">
+                <div class="q-text">${escHtml(q.question_text)}</div>
+                <div style="display:flex;gap:4px;flex-shrink:0;">
+                  <button class="btn btn-sm btn-primary restore-btn" data-qid="${q.id}">↩</button>
+                  <button class="btn btn-sm btn-danger perm-del-btn" data-qid="${q.id}">💀</button>
+                </div>
+              </div>
+              <div style="font-size:11px;color:var(--text-light);margin-top:3px;">
+                答案: <b>${q.correct_answer}</b>
+                ${q.deleted_at ? ` | 🕐 ${q.deleted_at.substring(0,10)}` : ''}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `).join('')}
+
+      ${noSource.length > 0 ? `
+        <div class="card" style="margin-bottom:12px;padding:16px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <div style="font-weight:700;font-size:15px;">📂 未分类 <span style="color:var(--text-light);font-weight:400;font-size:13px;">（${noSource.length} 题）</span></div>
+            <button class="btn btn-sm btn-primary restore-src-btn" data-src="">↩ 恢复全部</button>
+          </div>
+          ${noSource.map(q => `
+            <div class="question-item" style="opacity:0.7;margin-bottom:6px;">
+              <div class="q-header">
+                <div class="q-text">${escHtml(q.question_text)}</div>
+                <div style="display:flex;gap:4px;flex-shrink:0;">
+                  <button class="btn btn-sm btn-primary restore-btn" data-qid="${q.id}">↩</button>
+                  <button class="btn btn-sm btn-danger perm-del-btn" data-qid="${q.id}">💀</button>
+                </div>
+              </div>
+              <div style="font-size:11px;color:var(--text-light);margin-top:3px;">
+                答案: <b>${q.correct_answer}</b>
+                ${q.deleted_at ? ` | 🕐 ${q.deleted_at.substring(0,10)}` : ''}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      ` : ''}
+    </div>
+  `;
+
+  // 逐题恢复
+  container.querySelectorAll('.restore-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const qid = btn.dataset.qid;
+      try {
+        await fetch(`${API}/questions/${qid}/restore`, { method: 'PUT' });
+        toast('↩ 已恢复');
+        renderTrashView();
+      } catch(e) { toast('❌ 恢复失败'); }
+    });
+  });
+
+  // 按章节恢复（空来源 = 恢复全部未分类题目 → 调用 restore-all）
+  container.querySelectorAll('.restore-src-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const src = btn.dataset.src;
+      const title = src ? `「${src}」` : '未分类';
+      const isAll = !src;
+      showModal('↩ 恢复' + (isAll ? '未分类' : '章节'),
+        `将<b>${title}</b>的全部题目从回收站恢复。<br><br>确定继续吗？`,
+        async () => {
+          try {
+            if (isAll) {
+              await fetch(`${API}/questions/restore-all`, { method: 'PUT' });
+              toast('↩ 未分类题目已恢复');
+            } else {
+              await fetch(`${API}/questions/restore-by-source`, {
+                method: 'PUT',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ source: src }),
+              });
+              toast(`↩ 「${src}」已恢复`);
+            }
+            renderTrashView();
+          } catch(e) { toast('❌ 操作失败'); }
+        });
+    });
+  });
+
+  // 逐题永久删除
+  container.querySelectorAll('.perm-del-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const qid = btn.dataset.qid;
+      showModal('💀 永久删除', '此操作<b>不可恢复</b>，确定要永久删除这道题吗？', async () => {
+        try {
+          await fetch(`${API}/questions/${qid}/permanent`, { method: 'DELETE' });
+          toast('💀 已永久删除');
+          renderTrashView();
+        } catch(e) { toast('❌ 操作失败'); }
+      });
+    });
+  });
+
+  // 清空回收站
+  const emptyBtn = $('btn-empty-trash');
+  if (emptyBtn) {
+    emptyBtn.addEventListener('click', () => {
+      showModal('⚠️ 清空回收站',
+        `将永久删除回收站中的<b>全部 ${trashQuestions.length} 道题</b>，不可恢复！<br><br>确定继续吗？`,
+        async () => {
+          try {
+            await fetch(`${API}/questions/empty-trash`, { method: 'DELETE' });
+            toast('🗑 回收站已清空');
+            renderTrashView();
+          } catch(e) { toast('❌ 操作失败'); }
+        });
+    });
+  }
+}
+
+/* ═══════════════════ ═══════════════════════════ */
+/*  刷题：Duolingo 风格                                */
+/* ═══════════════════ ═══════════════════════════ */
+async function startWrongQuiz(limit) {
+  // 错题重刷：使用专门的错题 API
+  const qLimit = limit || 20;
+  currentQuizSource = '__wrong__';
+  currentQuizLimit = qLimit;
+  setActiveNav('home');
+
+  const container = $('main-container');
+  container.innerHTML = `
+    <div style="text-align:center;padding:50px 20px;">
+      <div style="font-size:50px;animation:popIn 0.5s ease;">❌</div>
+      <div style="font-size:16px;font-weight:700;margin-top:8px;">正在加载错题…</div>
+    </div>`;
+
+  try {
+    const r = await fetch(`${API}/questions/wrong/start`, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ limit: qLimit || 10000 }),
+    });
+    const data = await r.json();
+    if (data.questions.length === 0) {
+      container.innerHTML = `
+        <div class="empty-state">
+          <div class="emoji">🎉</div>
+          <div class="msg">没有错题！太棒了！</div>
+          <button class="btn btn-primary" style="margin-top:12px;" id="btn-back">回首页</button>
+        </div>`;
+      $('btn-back').addEventListener('click', renderHomeView);
+      return;
+    }
+    quizQuestions = data.questions;
+    quizIndex = 0;
+    quizCorrect = 0;
+    quizStreak = 0;
+    quizMaxStreak = 0;
+    quizStartTime = Date.now();
+    renderQuizQuestion();
+  } catch(e) {
+    container.innerHTML = `<div class="empty-state"><div class="emoji">😵</div><div class="msg">加载失败</div></div>`;
+  }
+}
+
+async function startQuiz(sourceFilter, limit) {
+  currentQuizSource = sourceFilter;
+  currentQuizLimit = (limit === undefined) ? 20 : limit;
+  setActiveNav('home');
+
+  const container = $('main-container');
+  container.innerHTML = `
+    <div style="text-align:center;padding:50px 20px;">
+      <div style="font-size:50px;animation:popIn 0.5s ease;">🦉</div>
+      <div style="font-size:16px;font-weight:700;margin-top:8px;">正在准备题目…</div>
+    </div>`;
+
+  // limit=0 表示全部题目
+  const qLimit = currentQuizLimit || 10000;
+  const body = sourceFilter
+    ? { source: sourceFilter, limit: qLimit }
+    : { limit: qLimit };
+  try {
+    const r = await fetch(`${API}/review-session`, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(body),
+    });
+    const data = await r.json();
+    if (data.questions.length === 0) {
+      container.innerHTML = `
+        <div class="empty-state">
+          <div class="emoji">📭</div>
+          <div class="msg">该章节还没有题目</div>
+          <button class="btn btn-primary" style="margin-top:12px;" id="btn-go-manage">去添加题目</button>
+        </div>`;
+      $('btn-go-manage').addEventListener('click', renderManageView);
+      return;
+    }
+    quizQuestions = data.questions;
+    quizIndex = 0;
+    quizCorrect = 0;
+    quizStreak = 0;
+    quizMaxStreak = 0;
+    quizStartTime = Date.now();
+    renderQuizQuestion();
+  } catch(e) {
+    container.innerHTML = `<div class="empty-state"><div class="emoji">😵</div><div class="msg">加载失败，请确认服务已启动</div></div>`;
+  }
+}
+
+function renderQuizQuestion() {
+  if (quizIndex >= quizQuestions.length) { showQuizResult(); return; }
+
+  const q = quizQuestions[quizIndex];
+  const progress = Math.round((quizIndex / quizQuestions.length) * 100);
+  const container = $('main-container');
+  const sourceLabel = currentQuizSource === '__wrong__'
+    ? ' · ❌ 错题重刷'
+    : (currentQuizSource ? ` · 📂 ${escHtml(currentQuizSource)}` : '');
+
+  const options = [
+    { key: 'A', text: q.option_a },
+    { key: 'B', text: q.option_b },
+    { key: 'C', text: q.option_c },
+    { key: 'D', text: q.option_d },
+  ];
+
+  container.innerHTML = `
+    <div class="quiz-container">
+      <div class="progress-wrap">
+        <div class="progress-info">
+          <span>第 ${quizIndex+1}/${quizQuestions.length} 题${sourceLabel}</span>
+          <span>${quizCorrect} ✅</span>
+        </div>
+        <div class="progress-bar"><div class="fill" style="width:${progress}%"></div></div>
+      </div>
+      <div class="streak-badge ${quizStreak>=2?'show':''}" id="streakBadge">🔥 ${quizStreak} 连对！</div>
+      <div class="card" style="margin-bottom:18px;">
+        <div class="quiz-question-label">选择正确答案</div>
+        <div class="quiz-question-text">${escHtml(q.question_text)}</div>
+      </div>
+      <div class="options-grid" id="optionsGrid">
+        ${options.map(opt => `
+          <button class="option-btn opt-click" data-key="${opt.key}" data-qid="${q.id}">
+            <span class="opt-letter">${opt.key}</span>
+            <span class="opt-text">${escHtml(opt.text)}</span>
+          </button>
+        `).join('')}
+      </div>
+      <div class="feedback-area" id="feedback"></div>
+      <div class="next-btn-wrap" id="nextBtnWrap">
+        <button class="btn btn-primary btn-lg" id="btn-next">${quizIndex<quizQuestions.length-1?'👉 下一题':'🏁 查看成绩'}</button>
+      </div>
+    </div>`;
+
+  // 绑定选项点击
+  container.querySelectorAll('.opt-click').forEach(btn => {
+    btn.addEventListener('click', () => submitAnswer(parseInt(btn.dataset.qid), btn.dataset.key));
+  });
+
+  // 绑定下一题
+  const nextBtn = $('btn-next');
+  if (nextBtn) nextBtn.addEventListener('click', nextQuestion);
+}
+
+async function submitAnswer(qid, userAnswer) {
+  const btns = document.querySelectorAll('.option-btn');
+  btns.forEach(b => b.classList.add('disabled'));
+
+  try {
+    const r = await fetch(`${API}/questions/${qid}/answer`, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ answer: userAnswer }),
+    });
+    const result = await r.json();
+    const feedback = $('feedback');
+    const correctKey = result.correct_answer;
+
+    btns.forEach(b => {
+      if (b.dataset.key === correctKey) b.classList.add('correct');
+      if (b.dataset.key !== correctKey && b.dataset.key !== userAnswer) b.classList.add('dimmed');
+    });
+
+    if (result.is_correct) {
+      quizCorrect++;
+      quizStreak++;
+      if (quizStreak > quizMaxStreak) quizMaxStreak = quizStreak;
+      const sb = $('streakBadge');
+      if (quizStreak >= 2) { sb.textContent = `🔥 ${quizStreak} 连对！`; sb.classList.add('show'); }
+      if (quizStreak >= 5) sb.classList.add('big');
+
+      feedback.className = 'feedback-area correct-fb show';
+      feedback.innerHTML = `🎉 正确！${result.explanation?`<div class="explanation">💡 ${escHtml(result.explanation)}</div>`:''}`;
+      setTimeout(() => nextQuestion(), 1000);
+    } else {
+      quizStreak = 0;
+      const sb = $('streakBadge');
+      if (sb) sb.classList.remove('show', 'big');
+      btns.forEach(b => {
+        if (b.dataset.key === userAnswer && b.dataset.key !== correctKey) b.classList.add('wrong');
+      });
+      feedback.className = 'feedback-area wrong-fb show';
+      feedback.innerHTML = `😅 正确答案是 <b>${correctKey}</b>${result.explanation?`<div class="explanation">💡 ${escHtml(result.explanation)}</div>`:''}`;
+      $('nextBtnWrap').classList.add('show');
+    }
+  } catch(e) { toast('❌ 提交失败'); }
+}
+
+function nextQuestion() { quizIndex++; renderQuizQuestion(); }
+
+function showQuizResult() {
+  const total = quizQuestions.length;
+  const accuracy = Math.round(quizCorrect / total * 100);
+  const timeSec = Math.round((Date.now() - quizStartTime) / 1000);
+  const timeMin = Math.floor(timeSec / 60);
+
+  let emoji, title;
+  if (accuracy === 100) { emoji = '🏆'; title = '完美通关！'; }
+  else if (accuracy >= 80) { emoji = '🎉'; title = '非常棒！'; }
+  else if (accuracy >= 60) { emoji = '💪'; title = '继续加油！'; }
+  else { emoji = '📚'; title = '多多练习！'; }
+
+  $('main-container').innerHTML = `
+    <div class="result-container">
+      <div class="result-emoji">${emoji}</div>
+      <div class="result-title">${title}</div>
+      <div class="result-subtitle">用时 ${timeMin>0?timeMin+'分':''}${timeSec%60}秒${quizMaxStreak>=5?` · 最高 🔥${quizMaxStreak}连对`:''}</div>
+      <div class="result-grid">
+        <div class="result-stat"><div class="num blue">${total}</div><div class="lbl">📝 总题数</div></div>
+        <div class="result-stat"><div class="num green">${quizCorrect}</div><div class="lbl">✅ 答对</div></div>
+        <div class="result-stat"><div class="num red">${total-quizCorrect}</div><div class="lbl">❌ 答错</div></div>
+        <div class="result-stat"><div class="num ${accuracy>=80?'green':accuracy>=60?'blue':'red'}">${accuracy}%</div><div class="lbl">🎯 正确率</div></div>
+      </div>
+      <button class="btn btn-primary btn-lg" id="btn-retry">🔄 再来一轮</button>
+      <button class="btn btn-outline btn-lg" style="margin-top:6px;" id="btn-back-home">🏠 回首页</button>
+    </div>`;
+
+  $('btn-retry').addEventListener('click', () => {
+    if (currentQuizSource === '__wrong__') startWrongQuiz(currentQuizLimit);
+    else startQuiz(currentQuizSource, currentQuizLimit);
+  });
+  $('btn-back-home').addEventListener('click', renderHomeView);
+
+  if (accuracy >= 60) setTimeout(showConfetti, 300);
+  updateSidebarStats();
+}
+
+/* ═══════════════════ 启动 ═══════════════════ */
+updateSidebarStats();
+renderHomeView();
+</script>
+</body>
+</html>
